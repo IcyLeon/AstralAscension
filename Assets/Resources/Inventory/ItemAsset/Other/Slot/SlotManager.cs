@@ -6,13 +6,13 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class SlotManager : MonoBehaviour
 {
-    private ItemManagerSO ItemAssetManagerSO;
     private Slot[] slotList;
     private Dictionary<IData, Slot> slotDic;
 
-    public event Action<Slot> OnSlotSelected;
-    public event Action<Slot> OnSlotItemAdd;
-    public event Action<Slot> OnSlotChanged;
+    public delegate void OnSlotChangedEvent(Slot Slot);
+    public event OnSlotChangedEvent OnSlotSelected;
+    public event OnSlotChangedEvent OnSlotItemAdd;
+    public event OnSlotChangedEvent OnSlotChanged;
     public event Action<IData, Slot> OnSlotItemRemove;
 
     public IData iData { get; private set; }
@@ -34,11 +34,6 @@ public class SlotManager : MonoBehaviour
             slot.OnSlotItemAdd += Slot_OnSlotItemAdd;
             slot.OnSlotItemRemove += Slot_OnSlotItemRemove;
         }
-    }
-
-    private void Start()
-    {
-        ItemAssetManagerSO = AssetManager.instance.ItemAssetManagerSO;
     }
 
     private void InitSlotList()
@@ -71,7 +66,7 @@ public class SlotManager : MonoBehaviour
             return false;
         }
 
-        ItemQuality itemQuality = ItemAssetManagerSO.CreateItemQualityObject(iData, slot.transform);
+        ItemQuality itemQuality = AssetManager.instance.ItemAssetManagerSO.CreateItemQualityObject(iData, slot.transform);
         itemQuality.targetGraphic.raycastTarget = false;
         itemQuality.Select();
         slot.Init();

@@ -1,55 +1,53 @@
+using CharacterDisplayScreen;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using static CharacterDisplayScreen.PoseStateMachine;
 
 public class ArtifactAction : CharacterTabAttributeAction
 {
     [SerializeField] private ArtifactDisplay ArtifactDisplay;
     private ArtifactPanelController artifactPanelController;
-
-    public ArtifactBubbleManager artifactBubbleManager
-    {
-        get
-        {
-            return ArtifactDisplay.GetComponentInChildren<ArtifactBubbleManager>(true);
-        }
-    }
+    public ArtifactBubbleManager artifactBubbleManager { get; private set; }
 
     protected override void Awake()
     {
         base.Awake();
-        EnableRotation();
+        InitBubbleManager();
+    }
+
+    private void InitBubbleManager()
+    {
+        if (artifactBubbleManager != null)
+            return;
+
+        artifactBubbleManager = ArtifactDisplay.GetComponentInChildren<ArtifactBubbleManager>(true);
+    }
+
+    protected override void Start()
+    {
+        base.Start();
         HideArtifactsBubble();
+        ResetControllerState();
     }
 
-    public void EnableRotation()
-    {
-        if (artifactBubbleManager == null)
-            return;
-
-        artifactBubbleManager.EnableRotation();
-    }
-
-    public void DisableRotation()
-    {
-        if (artifactBubbleManager == null)
-            return;
-
-        artifactBubbleManager.DisableRotation();
-    }
 
     public override void SetScreenPanel(CharacterScreenPanel Panel)
     {
         base.SetScreenPanel(Panel);
+
+        InitBubbleManager();
 
         if (artifactPanelController != null)
             return;
 
         artifactPanelController = new(this, Panel);
     }
-
+    protected override POSE_STATE_ENUM GetPoseState()
+    {
+        return POSE_STATE_ENUM.ARTIFACT;
+    }
     private void ShowArtifactsBubble()
     {
         if (artifactBubbleManager == null)
@@ -71,14 +69,12 @@ public class ArtifactAction : CharacterTabAttributeAction
     {
         base.OnEnter();
         ShowArtifactsBubble();
-        ResetControllerState();
     }
 
     public override void OnExit()
     {
         base.OnExit();
         HideArtifactsBubble();
-        ResetControllerState();
     }
 
     private void OnDestroy()
@@ -91,7 +87,7 @@ public class ArtifactAction : CharacterTabAttributeAction
         if (artifactPanelController == null)
             return;
 
-        artifactPanelController.ChangeController(artifactPanelController.artifactBubbleSelectionController);
+        artifactPanelController.ResetControllerState();
     }
 
 

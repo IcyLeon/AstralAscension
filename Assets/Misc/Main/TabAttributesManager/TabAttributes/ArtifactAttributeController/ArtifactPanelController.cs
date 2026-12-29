@@ -1,79 +1,95 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ArtifactPanel;
 
 public class ArtifactPanelController
 {
+    public enum STATE
+    {
+        NONE,
+        SELECTED
+    }
+
+    private Dictionary<STATE, BaseController> baseController = new();
     public ArtifactAction artifactAction { get; }
-    private ArtifactInformation artifactInformationUI;
+    public ArtifactUI artifactUI { get; }
+    private BaseController currentController;
 
-    public ArtifactActionBaseController artifactBubbleSelectionController;
-    public ArtifactActionBaseController artifactBubbleTabSelectedController;
-    private List<ArtifactActionBaseController> artifactActionBaseControllerlist;
-    private ArtifactActionBaseController currentController;
 
-    public event Action OnPanelClose;
+    private void AddState(STATE State, BaseController ArtifactActionBaseController)
+    {
+        if (GetState(State) != null)
+            return;
 
+        baseController[State] = ArtifactActionBaseController;
+    }
+
+
+    private BaseController GetState(STATE State)
+    {
+        if (baseController.TryGetValue(State, out BaseController cont))
+            return cont;
+
+        return null;
+    }
     public ArtifactPanelController(ArtifactAction ArtifactAction, CharacterScreenPanel CharacterScreenPanel)
     {
-        artifactActionBaseControllerlist = new();
         artifactAction = ArtifactAction;
-        artifactInformationUI = CharacterScreenPanel.GetComponentInChildren<ArtifactInformation>(true);
-        artifactInformationUI.OnClose += ArtifactInformationUI_OnClose;
+        artifactUI = CharacterScreenPanel.GetComponentInChildren<ArtifactUI>(true);
+        artifactUI.OnOpen += ArtifactInformationUI_OnOpen;
 
-        artifactBubbleSelectionController = new ArtifactBubbleSelectionController(this);
-        artifactBubbleTabSelectedController = new ArtifactBubbleTabSelectedController(this);
+        AddState(STATE.NONE, new SelectionController(this));
+        AddState(STATE.SELECTED, new BubbleTabSelectedController(this));
+
+        ChangeController(STATE.NONE);
     }
 
-    public void AddState(ArtifactActionBaseController ArtifactActionBaseController)
+    private void ArtifactInformationUI_OnOpen()
     {
-        artifactActionBaseControllerlist.Add(ArtifactActionBaseController);
+        ChangeController(STATE.SELECTED);
     }
 
-    public ItemTypeTabGroup itemTypeTabGroup
+    public ItemTypeTabGroup GetItemTypeTabGroup()
     {
-        get
-        {
-            return artifactInformationUI.itemTypeTabGroup;
-        }
-    }
-
-    private void ArtifactInformationUI_OnClose()
-    {
-        OnPanelClose?.Invoke();
+        return artifactUI.GetItemTypeTabGroup();
     }
 
     public void OpenPanel()
     {
-        artifactInformationUI.OpenPanel();
+        artifactUI.Open();
     }
 
-    public void ChangeController(ArtifactActionBaseController ArtifactActionBaseController)
+    public void ChangeController(STATE State)
     {
+        if (GetState(State) == currentController)
+            return;
+
         if (currentController != null)
         {
             currentController.OnExit();
         }
 
-        currentController = ArtifactActionBaseController;
+        currentController = GetState(State);
 
         if (currentController != null)
         {
             currentController.OnEnter();
         }
+
+
     }
 
     public void ResetControllerState()
     {
-        if (currentController == artifactBubbleSelectionController)
+        if (currentController == GetState(STATE.NONE))
             return;
 
-        ChangeController(artifactBubbleSelectionController);
+        ChangeController(STATE.NONE);
     }
 
     public void OnDestroy()
     {
-        artifactInformationUI.OnClose -= ArtifactInformationUI_OnClose;
         ExitCurrentController();
         DestroyAllController();
     }
@@ -88,14 +104,14 @@ public class ArtifactPanelController
 
     private void DestroyAllController()
     {
-        if (artifactActionBaseControllerlist == null)
+        if (baseController == null)
             return;
 
-        for(int i = 0; i < artifactActionBaseControllerlist.Count; i++)
+        foreach(var state in baseController)
         {
-            ArtifactActionBaseController artifactActionBaseController = artifactActionBaseControllerlist[i];
-
-            artifactActionBaseController.OnDestroy();
+            baseController[state.Key].OnDestroy();
         }
+
+        artifactUI.OnOpen -= ArtifactInformationUI_OnOpen;
     }
 }

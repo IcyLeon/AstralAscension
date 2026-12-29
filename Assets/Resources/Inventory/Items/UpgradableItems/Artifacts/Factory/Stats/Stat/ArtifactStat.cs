@@ -7,18 +7,18 @@ public abstract class ArtifactStat
 {
     protected Artifact artifact;
 
-    public ArtifactStatsInfo statInfo { get; protected set; }
+    public ArtifactStatsInfo statInfo { get; private set; }
     public float statsValue { get; protected set; }
 
     public ArtifactStat(Artifact Artifact)
     {
         statsValue = 0;
         artifact = Artifact;
-        InitStatsInfo();
+        statInfo = InitStatsInfo();
         Upgrade();
     }
 
-    protected abstract void InitStatsInfo();
+    protected abstract ArtifactStatsInfo InitStatsInfo();
 
     public abstract void Upgrade();
 }

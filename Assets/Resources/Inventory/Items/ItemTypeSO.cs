@@ -7,4 +7,5 @@ public class ItemTypeSO : ScriptableObject
 {
     [field: SerializeField] public string ItemType { get; private set; }
     [field: SerializeField] public ItemFamilyTypeSO ItemFamilyTypeSO { get; private set; }
+    [field: SerializeField] public Sprite ItemTypeIcon { get; private set; }
 }

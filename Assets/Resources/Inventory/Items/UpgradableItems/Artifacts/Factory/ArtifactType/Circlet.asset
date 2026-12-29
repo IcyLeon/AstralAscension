@@ -15,3 +15,5 @@ MonoBehaviour:
   <ItemType>k__BackingField: Circlet of Logos
   <ItemFamilyTypeSO>k__BackingField: {fileID: 11400000, guid: 0ab520dd19427964692298e658ef7257,
     type: 2}
+  <ItemTypeIcon>k__BackingField: {fileID: 21300000, guid: e180bf643c4981645ba51d0a520ebfb5,
+    type: 3}

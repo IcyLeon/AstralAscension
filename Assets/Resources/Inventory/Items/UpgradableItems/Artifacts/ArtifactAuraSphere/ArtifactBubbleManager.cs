@@ -12,10 +12,12 @@ public class ArtifactBubbleManager : MonoBehaviour
     [SerializeField] private float distanceFromCharacter = 0.5f;
     public ArtifactEquipment currentArtifactInventory { get; private set; }
     public event Action OnArtifactInventoryChanged;
+
     public delegate void OnArtifactEquippedEvent(Artifact Artifact);
     public event OnArtifactEquippedEvent OnArtifactEquip;
     public event OnArtifactEquippedEvent OnArtifactUnEquip;
     public event Action<ArtifactBubble> OnArtifactBubbleSelected;
+
     private SelectedArtifactBubble selectedArtifactBubble;
     private ArtifactsRingRotation artifactsRingRotation;
     private Dictionary<ItemTypeSO, ArtifactBubble> artifactBubbleDic = new();

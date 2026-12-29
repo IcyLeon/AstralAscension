@@ -6,32 +6,58 @@ using UnityEngine;
 using UnityEngine.UI;
 using static AssetManager;
 
+[RequireComponent(typeof(BaseItemContent))]
 public class ItemContentDisplay : MonoBehaviour
 {
-
-    private ObjectPool<MonoBehaviour> starPool;
-    private ItemManagerSO ItemAssetManagerSO;
     public event Action OnItemContentDisplayChanged;
 
-    [Header("Base Item Information")]
-    [SerializeField] private TextMeshProUGUI ItemNameTxt;
-    [SerializeField] private TextMeshProUGUI ItemTypeTxt;
-    [SerializeField] private TextMeshProUGUI ItemDescTxt;
-    [SerializeField] private Image ItemImage;
-    [SerializeField] private Transform StarContainerTransform;
+    private BaseItemContent BaseItemContent;
 
     [Header("Upgradable Item Information")]
-    [SerializeField] private GameObject LevelContent;
+    [SerializeField] private GameObject UpgradableContent;
     [SerializeField] private LockItem LockItem;
     [SerializeField] private TextMeshProUGUI LevelTxt;
-
-    public IData iData { get; private set; }
+    public UpgradableItems upgradableItem { get; private set; }
 
     private ItemContentInformation[] ItemContentInformations;
 
+    private void Awake()
+    {
+        BaseItemContent = GetComponent<BaseItemContent>();
+    }
+
+    private void OnEnable()
+    {
+        BaseItemContent.OnIDataChanged += BaseItemContent_OnIDataChanged;
+        UpdateIDataChanged();
+    }
+
+    private void OnDisable()
+    {
+        BaseItemContent.OnIDataChanged -= BaseItemContent_OnIDataChanged;
+    }
+
+    private void UpdateIDataChanged()
+    {
+        BaseItemContent_OnIDataChanged();
+    }
+
+    private void BaseItemContent_OnIDataChanged()
+    {
+        if (upgradableItem == BaseItemContent.iData)
+            return;
+
+        Init();
+        UnsubscribeItemEvent();
+        upgradableItem = BaseItemContent.iData as UpgradableItems;
+        UpdateIItemVisual();
+        UpdateSubInformationVisuals();
+
+        SubscribeItemEvent();
+    }
+
     private void Start()
     {
-        ItemAssetManagerSO = instance.ItemAssetManagerSO;
         Init();
     }
 
@@ -41,107 +67,54 @@ public class ItemContentDisplay : MonoBehaviour
             return;
 
         ItemContentInformations = GetComponentsInChildren<ItemContentInformation>(true);
-        InitStarPool();
     }
 
     // Update is called once per frame
     private void UpdateSubInformationVisuals()
     {
-        if (iData == null)
+        if (upgradableItem == null)
             return;
 
         foreach (var ItemContentInformation in ItemContentInformations)
         {
-            ItemContentInformation.UpdateItemContentInformation(iData);
+            ItemContentInformation.UpdateItemContentInformation(upgradableItem);
         }
     }
 
 
     private void UpdateIItemVisual()
     {
-        if (iData == null)
+        UpgradableContent.SetActive(upgradableItem != null);
+
+        if (upgradableItem == null)
             return;
 
-        UpdateStars();
-
-        LockItem.SetIItem(iData);
-
-        ItemNameTxt.text = iData.GetName();
-        ItemTypeTxt.text = iData.GetTypeSO().ItemType;
-        ItemDescTxt.text = iData.GetDescription();
-
-        if (ItemImage)
-            ItemImage.sprite = iData.GetIcon();
+        LockItem.SetIItem(upgradableItem);
 
         OnItemContentDisplayChanged?.Invoke();
     }
 
     private void UpdateUpgradableItemsVisual()
     {
-        UpgradableItems UpgradableItems = iData as UpgradableItems;
-        LevelContent.SetActive(UpgradableItems != null);
-
-        if (UpgradableItems == null)
-            return;
-
-        LevelTxt.text = "+" + UpgradableItems.level;
-    }
-
-    private void InitStarPool()
-    {
-        if (starPool != null || StarContainerTransform == null)
-            return;
-
-        starPool = new ObjectPool<MonoBehaviour>(ItemAssetManagerSO.StarPrefab, StarContainerTransform, 5);
-    }
-
-    private void UpdateStars()
-    {
-        if (StarContainerTransform == null)
-            return;
-
-        InitStarPool();
-        starPool.ResetAll();
-
-        for (int i = 0; i < (int)iData.GetRaritySO().Rarity; i++)
-        {
-            starPool.GetPooledObject();
-        }
-    }
-    public void SetIItem(IData IData)
-    {
-        if (iData == IData)
-            return;
-
-        Init();
-        UnsubscribeItemEvent();
-        iData = IData;
-        UpdateIItemVisual();
-        UpdateSubInformationVisuals();
-
-        SubscribeItemEvent();
+        LevelTxt.text = "+" + upgradableItem.level;
     }
 
     private void UnsubscribeItemEvent()
     {
-        IEntity iEntity = iData as IEntity;
-
-        if (iEntity == null)
+        if (upgradableItem == null)
             return;
 
-        iEntity.OnIEntityChanged -= IEntity_OnIEntityChanged;
-        iEntity.OnIEntityChanged -= UpgradableItem_OnIEntityChanged;
+        upgradableItem.OnIEntityChanged -= IEntity_OnIEntityChanged;
+        upgradableItem.OnIEntityChanged -= UpgradableItem_OnIEntityChanged;
     }
 
     private void SubscribeItemEvent()
     {
-        IEntity iEntity = iData as IEntity;
-
-        if (iEntity == null)
+        if (upgradableItem == null)
             return;
 
-        iEntity.OnIEntityChanged += IEntity_OnIEntityChanged;
-        iEntity.OnIEntityChanged += UpgradableItem_OnIEntityChanged;
+        upgradableItem.OnIEntityChanged += IEntity_OnIEntityChanged;
+        upgradableItem.OnIEntityChanged += UpgradableItem_OnIEntityChanged;
 
         UpdateUpgradableItemsVisual();
     }

@@ -25,7 +25,6 @@ public abstract class TabAttributesPanel : MonoBehaviour
 
     protected virtual void OnDisable()
     {
-        TabAttributesMiscEvent.Reset();
     }
 
     // Update is called once per frame

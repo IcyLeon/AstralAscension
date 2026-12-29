@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,49 +6,76 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class ModelsHandler : MonoBehaviour
 {
-    [Header("Default placeholder (for Editor only)")]
-    private GameObject skinModel;
-    [SerializeField] private GameObject editorPreviewModel;
-    private SkinSO skinSO;
+    private Dictionary<SkinSO, GameObject> skinModelsDic = new();
+    private SkinSO currentSelectedSkinSO;
+    public PlayerCharacterProfileSO playerCharacterProfileSO { get; private set; }
+    public event Action<GameObject> OnSkinChanged;
 
-    private void Awake()
+    public void SetPlayerCharacterProfileSO(CharacterProfileSO CharacterProfileSO)
     {
-        DestroyPreview();
-    }
+        PlayerCharacterProfileSO p = CharacterProfileSO as PlayerCharacterProfileSO;
 
-    public void SetSkinSO(SkinSO SkinSO)
-    {
-        if (skinSO == SkinSO)
+        if (p == null || playerCharacterProfileSO == CharacterProfileSO)
             return;
 
-        DestroySkin(ref skinModel);
-        SpawnSkin(SkinSO);
-        skinSO = SkinSO;
+        ResetList();
+        playerCharacterProfileSO = p;
+        SpawnSkins();
+    }
+
+    public GameObject GetCurrentOutfit()
+    {
+        if (currentSelectedSkinSO == null || !skinModelsDic.TryGetValue(currentSelectedSkinSO, out GameObject Skin))
+            return null;
+
+        return Skin;
     }
 
 
-    private void SpawnSkin(SkinSO SkinSO)
+    private void SpawnSkins()
     {
-        if (SkinSO == null)
+        if (playerCharacterProfileSO == null)
             return;
 
-        skinModel = SkinSO.LoadSkin(transform);
+        AddSkin(playerCharacterProfileSO.DefaultSkinSO);
+
+        foreach (var s in playerCharacterProfileSO.SkinSOList)
+        {
+            AddSkin(s);
+        }
     }
 
-    private void DestroyPreview()
+    private void AddSkin(SkinSO SkinSO)
     {
-#if UNITY_EDITOR
-        if (!Application.isPlaying)
+        if (SkinSO == null || skinModelsDic.ContainsKey(SkinSO))
             return;
-#endif
-        DestroySkin(ref editorPreviewModel);
+
+        skinModelsDic.Add(SkinSO, SkinSO.LoadSkin(transform));
     }
 
-    private void DestroySkin(ref GameObject SkinModel)
+    public void SetActiveSkin(SkinSO SkinSO)
     {
-        if (!SkinModel)
+        if (SkinSO == null || !skinModelsDic.ContainsKey(SkinSO))
             return;
 
-        Destroy(SkinModel);
+        currentSelectedSkinSO = SkinSO;
+
+        foreach(var skinSOkey in skinModelsDic.Keys)
+            skinModelsDic[skinSOkey].SetActive(currentSelectedSkinSO == skinSOkey);
+
+        OnSkinChanged?.Invoke(skinModelsDic[currentSelectedSkinSO]);
+    }
+
+
+    private void ResetList()
+    {
+        if (playerCharacterProfileSO == null)
+            return;
+
+        foreach (var skinSOkey in skinModelsDic.Keys)
+            Destroy(skinModelsDic[skinSOkey]);
+
+        skinModelsDic.Clear();
+
     }
 }

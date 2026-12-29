@@ -29,7 +29,7 @@ public class EnhancementMaterialContainer : MonoBehaviour
         enhancementManager.OnEnhanceItemChanged += EnhancePanel_OnEnhanceItemChanged;
 
         slotManager = GetComponentInChildren<SlotManager>();
-        SlotPopup.SetSlotManager(slotManager);
+
         SlotPopup.OnSlotChanged += SlotManager_OnSlotChanged;
         SlotPopup.OnSlotItemAdd += SlotPopup_OnSlotItemAdd;
 

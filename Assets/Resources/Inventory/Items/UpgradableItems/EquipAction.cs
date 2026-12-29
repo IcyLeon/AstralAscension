@@ -51,7 +51,7 @@ public class EquipAction : MonoBehaviour
     private void ItemContentDisplay_OnItemContentDisplayChanged()
     {
         UnsubscribeEvents();
-        upgradableItem = ItemContentDisplay.iData as UpgradableItems;
+        upgradableItem = ItemContentDisplay.upgradableItem;
         SubscribeEvents();
     }
 

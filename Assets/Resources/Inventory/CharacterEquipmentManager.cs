@@ -30,19 +30,10 @@ public class CharacterEquipmentManager
             return;
 
         UpgradableItem.Unequip();
+        CharacterEquipment equipment = GetEquipmentMap(UpgradableItem.GetType());
+        equipment.UnEquip(UpgradableItem);
     }
 
-    private void UpgradableItem_OnUnEquip(UpgradableItems UpgradableItems)
-    {
-        CharacterEquipment equipment = GetEquipmentMap(UpgradableItems.GetType());
-        equipment.UnEquip(UpgradableItems);
-    }
-
-    private void UpgradableItem_OnEquip(UpgradableItems UpgradableItems)
-    {
-        CharacterEquipment equipment = GetEquipmentMap(UpgradableItems.GetType());
-        equipment.Equip(UpgradableItems);
-    }
 
     private CharacterEquipment GetEquipmentMap(Type Type)
     {
@@ -56,13 +47,13 @@ public class CharacterEquipmentManager
 
     public void EquipItem(UpgradableItems UpgradableItem)
     {
-        UpgradableItem.OnEquip += UpgradableItem_OnEquip;
-        UpgradableItem.OnUnEquip += UpgradableItem_OnUnEquip;
+        CharacterEquipment equipment = GetEquipmentMap(UpgradableItem.GetType());
+        equipment.Equip(UpgradableItem);
         UpgradableItem.Equip(charactersSO);
     }
 
     public IData GetExistingItem(UpgradableItems UpgradableItems)
     {
-        return GetEquipmentMap(UpgradableItems.GetType()).GetExistingItem(UpgradableItems);
+        return GetEquipmentMap(UpgradableItems.GetType()).Find(UpgradableItems.GetTypeSO());
     }
 }

@@ -1,11 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Experimental;
-using UnityEngine;
 
 public class ArtifactEquipment : CharacterEquipment
 {
-    public Dictionary<ArtifactFamilySO, ArtifactFamily> artifactFamilyList { get; } = new();
+    private Dictionary<ArtifactFamilySO, ArtifactFamily> artifactFamilyList = new();
     public readonly Dictionary<ItemTypeSO, Artifact> artifactList = new();
     public delegate void OnArtifactFamilyEvent(ArtifactFamily ArtifactFamily);
     public event OnArtifactFamilyEvent OnArtifactFamilyAdd;
@@ -14,6 +13,7 @@ public class ArtifactEquipment : CharacterEquipment
     public delegate void OnArtifactEquippedEvent(Artifact Artifact);
     public event OnArtifactEquippedEvent OnArtifactEquip;
     public event OnArtifactEquippedEvent OnArtifactUnEquip;
+    public event Action OnArtifactChanged;
 
     public ArtifactEquipment() : base()
     {
@@ -35,8 +35,16 @@ public class ArtifactEquipment : CharacterEquipment
         artifactFamilyList[artifactFamilySO].Add(artifact);
         artifactList.Add(Item.GetTypeSO(), artifact);
         OnArtifactEquip?.Invoke(artifact);
+        OnArtifactChanged?.Invoke();
     }
 
+    public void OnDestroy()
+    {
+        foreach(var ArtifactFamily in artifactFamilyList.Values)
+        {
+            ArtifactFamily.OnDestroy();
+        }
+    }
 
     public override void UnEquip(IData Item)
     {
@@ -44,6 +52,7 @@ public class ArtifactEquipment : CharacterEquipment
         artifactFamilyList[Artifact.artifactSO.ArtifactFamilySO].Remove(Artifact);
         artifactList.Remove(Item.GetTypeSO());
         OnArtifactUnEquip?.Invoke(Artifact);
+        OnArtifactChanged?.Invoke();
     }
 
     private void ArtifactFamily_OnFamilyRemove(ArtifactFamily ArtifactFamily)
@@ -53,11 +62,19 @@ public class ArtifactEquipment : CharacterEquipment
         OnArtifactFamilyRemove?.Invoke(ArtifactFamily);
     }
 
-    public override IData GetExistingItem(IData Item)
+    public override IData Find(ItemTypeSO ItemTypeSO)
     {
-        if (artifactList.TryGetValue(Item.GetTypeSO(), out Artifact Artifact))
-            return Artifact;
+        if (artifactList.TryGetValue(ItemTypeSO, out Artifact artifact))
+            return artifact;
 
         return null;
+    }
+
+    public ArtifactFamily GetArtifactFamily(ArtifactFamilySO ArtifactFamilySO)
+    {
+        if (!artifactFamilyList.TryGetValue(ArtifactFamilySO, out ArtifactFamily ArtifactFamily))
+            return null;
+
+        return ArtifactFamily;
     }
 }

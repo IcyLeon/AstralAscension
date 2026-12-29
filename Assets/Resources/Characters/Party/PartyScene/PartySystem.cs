@@ -9,8 +9,8 @@ public class PartySystem : MonoBehaviour
     public static PartySystem instance { get; private set; }
     public PartySetupManager mainPartySetupManagerData { get; private set; }
     public PartySetup activePartySetup { get; private set; }
-    public event Action OnActivePartyChanged;
-    public event Action OnMainDataChanged;
+    public static event Action OnActivePartyChanged;
+    public static event Action OnMainDataChanged;
 
     private void Awake()
     {

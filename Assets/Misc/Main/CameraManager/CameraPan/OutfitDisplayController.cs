@@ -15,21 +15,28 @@ public class OutfitDisplayController
     public void OnEnable()
     {
         OutfitMiscEvent.OnSkinSelected += SetSkinSO;
-        CharacterDisplayMiscEvent.OnCharacterShowcase += CharacterDisplayMiscEvent_OnCharacterShowcase;
+        OutfitMiscEvent.OnSkinApply += OutfitMiscEvent_OnSkinApply;
     }
 
+    private void OutfitMiscEvent_OnSkinApply(SkinSO SkinSO)
+    {
+        if (SkinSO == null)
+            return;
 
-    private void CharacterDisplayMiscEvent_OnCharacterShowcase(CharactersSO CharactersSO, ModelsHandler ModelsHandler)
+        skinStorage.EquipSkin(SkinSO);
+    }
+
+    public void DisplaySkin(ModelsHandler ModelsHandler)
     {
         modelsHandler = ModelsHandler;
-        skinStorage = CharacterManager.instance.GetSkinStorage(CharactersSO);
+        skinStorage = CharacterManager.instance.GetSkinStorage(modelsHandler.playerCharacterProfileSO);
         ResetCurrentEquippedSkin();
     }
 
     public void OnDisable()
     {
         OutfitMiscEvent.OnSkinSelected -= SetSkinSO;
-        CharacterDisplayMiscEvent.OnCharacterShowcase -= CharacterDisplayMiscEvent_OnCharacterShowcase;
+        OutfitMiscEvent.OnSkinApply -= OutfitMiscEvent_OnSkinApply;
     }
 
     public void OnDestroy()
@@ -46,9 +53,9 @@ public class OutfitDisplayController
 
     private void SetSkinSO(SkinSO SkinSO)
     {
-        if (modelsHandler == null || SkinSO == null)
+        if (modelsHandler == null)
             return;
 
-        modelsHandler.SetSkinSO(SkinSO);
+        modelsHandler.SetActiveSkin(SkinSO);
     }
 }

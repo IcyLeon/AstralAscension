@@ -37,9 +37,9 @@ public class ArtifactSubStat : ArtifactStat
         statsValue += statInfo.GetArtifactStatsValue(artifact.GetRaritySO()).ArtifactCurveStats.Evaluate(0) * statsMultiplier;
     }
 
-    protected override void InitStatsInfo()
+    protected override ArtifactStatsInfo InitStatsInfo()
     {
-        statInfo = artifact.artifactManagerSO.GetRandomStats(GetAvailableStatInfoList());
+        return artifact.artifactManagerSO.GetRandomStats(GetAvailableStatInfoList());
     }
 
     public ArtifactSubStat(Artifact Artifact) : base(Artifact)

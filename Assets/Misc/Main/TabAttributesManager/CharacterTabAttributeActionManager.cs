@@ -22,14 +22,10 @@ public class CharacterTabAttributeActionManager : MonoBehaviour
         SetupActionDic();
     }
 
-    private void Start()
-    {
-    }
-
     private void OnEnable()
     {
         TabAttributesMiscEvent.OnTabSwitch += TabAttributesMiscEvent_OnTabSwitch;
-        TabAttributesMiscEvent.OnTabReset += TabAttributesMiscEvent_OnTabReset;
+        TabAttributesMiscEvent.OnReset += TabAttributesMiscEvent_OnTabReset;
     }
 
     private void TabAttributesMiscEvent_OnTabReset()
@@ -37,13 +33,14 @@ public class CharacterTabAttributeActionManager : MonoBehaviour
         if (currentCharacterTabAttributeAction == null)
             return;
 
-        ChangeTabAttributeAction(currentCharacterTabAttributeAction);
+        Debug.Log("Reset Called");
+        currentCharacterTabAttributeAction.OnReset();
     }
 
     private void OnDisable()
     {
         TabAttributesMiscEvent.OnTabSwitch -= TabAttributesMiscEvent_OnTabSwitch;
-        TabAttributesMiscEvent.OnTabReset -= TabAttributesMiscEvent_OnTabReset;
+        TabAttributesMiscEvent.OnReset -= TabAttributesMiscEvent_OnTabReset;
     }
 
     private void TabAttributesMiscEvent_OnTabSwitch(TAB_ATTRIBUTE TabAttribute)
@@ -54,6 +51,8 @@ public class CharacterTabAttributeActionManager : MonoBehaviour
             return;
 
         ChangeTabAttributeAction(characterTabAttributeAction);
+
+        TabAttributesMiscEvent.SendCameraData(characterTabAttributeAction.GetCameraPanVirtualCam());
     }
 
     private void SetupActionDic()

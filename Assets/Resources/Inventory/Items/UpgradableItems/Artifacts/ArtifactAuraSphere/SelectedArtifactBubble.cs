@@ -25,14 +25,6 @@ public class SelectedArtifactBubble : MonoBehaviour
         artifactsRingRotation.DisableRotation();
     }
 
-    private void EnableRotation()
-    {
-        if (artifactsRingRotation == null)
-            return;
-
-        artifactsRingRotation.EnableRotation();
-    }
-
     private void ArtifactBubbleManager_OnArtifactBubbleSelected(ArtifactBubble artifactBubble)
     {
         RotateRingTowardsTarget(artifactBubble);
@@ -86,7 +78,6 @@ public class SelectedArtifactBubble : MonoBehaviour
 
     private void OnDisable()
     {
-        EnableRotation();
         UnsubscribeEvents();
     }
 

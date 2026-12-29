@@ -3,29 +3,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
 using Unity.VisualScripting;
+using System;
 
 [RequireComponent(typeof(CinemachineVirtualCamera))]
 [DisallowMultipleComponent]
 public abstract class CameraPanVirtualCam : MonoBehaviour
 {
-    protected float cameraRotationSpeed;
-    protected CameraPanManager cameraPanManager;
-    protected float cameraRotationSmoothingSpeed;
+    private CameraPanManager cameraPanManager;
     private Quaternion originalRotation;
     private Quaternion currentRotation;
 
-    public CinemachineVirtualCamera VirtualCamera { get; private set; }
-    protected Cinemachine3rdPersonFollow cinemachine3rdPersonFollow { get; private set; }
-    private CinemachineCameraOffset cinemachineCameraOffset;
+    private CinemachineVirtualCamera VirtualCamera;
+    public Cinemachine3rdPersonFollow cinemachine3rdPersonFollow { get; private set; }
 
     protected virtual void Awake()
     {
         cameraPanManager = GetComponentInParent<CameraPanManager>();
         VirtualCamera = GetComponent<CinemachineVirtualCamera>();
         cinemachine3rdPersonFollow = VirtualCamera.GetCinemachineComponent<Cinemachine3rdPersonFollow>();
-        cinemachineCameraOffset = VirtualCamera.AddComponent<CinemachineCameraOffset>();
         Init();
         ResetRotation();
+    }
+
+    public CameraPanSelectionDataSO GetCameraPanSelectionDataSO()
+    {
+        return cameraPanManager.CameraPanSelectionDataSO;
     }
 
     private void Init()
@@ -35,9 +37,6 @@ public abstract class CameraPanVirtualCam : MonoBehaviour
             Debug.LogError(gameObject.name + "is not the child of CameraPanManager!");
             return;
         }
-
-        cameraRotationSpeed = cameraPanManager.CameraPanSelectionDataSO.CameraRotationSpeed;
-        cameraRotationSmoothingSpeed = cameraPanManager.CameraPanSelectionDataSO.CameraRotationSmoothingSpeed;
         originalRotation = cinemachine3rdPersonFollow.FollowTargetRotation;
     }
 
@@ -61,8 +60,8 @@ public abstract class CameraPanVirtualCam : MonoBehaviour
     {
         Vector3 rotationAngles = currentRotation.eulerAngles;
 
-        rotationAngles.x += Time.unscaledDeltaTime * cameraRotationSpeed * delta.y * -1f; 
-        rotationAngles.y += Time.unscaledDeltaTime * cameraRotationSpeed * delta.x;       
+        rotationAngles.x += Time.unscaledDeltaTime * GetCameraPanSelectionDataSO().CameraRotationSpeed * delta.y * -1f; 
+        rotationAngles.y += Time.unscaledDeltaTime * GetCameraPanSelectionDataSO().CameraRotationSpeed * delta.x;       
 
 
 
@@ -84,11 +83,10 @@ public abstract class CameraPanVirtualCam : MonoBehaviour
 
     public virtual void OnScroll(float delta)
     {
-
     }
 
     protected virtual void Update()
     {
-        VirtualCamera.Follow.rotation = Quaternion.Lerp(VirtualCamera.Follow.rotation, currentRotation, Time.unscaledDeltaTime * cameraRotationSmoothingSpeed);
+        VirtualCamera.Follow.rotation = Quaternion.Lerp(VirtualCamera.Follow.rotation, currentRotation, Time.unscaledDeltaTime * GetCameraPanSelectionDataSO().CameraRotationSmoothingSpeed);
     }
 }

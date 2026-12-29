@@ -15,13 +15,16 @@ public class ArtifactFamily
     public event OnArtifactBuffChanged OnArtifactBuffRemove;
 
     public event Action<ArtifactFamily> OnFamilyRemove;
-    private int buffIndex;
 
     public ArtifactFamily(ArtifactFamilySO ArtifactFamilySO)
     {
-        buffIndex = -1;
         artifactFamilySO = ArtifactFamilySO;
         ArtifactEffectFactoryManager = new ArtifactEffectFactoryManager(artifactFamilySO);
+    }
+
+    public void OnDestroy()
+    {
+        OnArtifactBuffAdd = OnArtifactBuffRemove = null;
     }
 
     public Artifact GetArtifact(ArtifactSO artifactSO)
@@ -34,7 +37,7 @@ public class ArtifactFamily
         return null;
     }
 
-    private int GetTotalAmount()
+    public int GetTotalAmount()
     {
         return _artifacts.Count;
     }
@@ -48,15 +51,14 @@ public class ArtifactFamily
         if (nextBuff.IsEnough(GetTotalAmount()))
         {
             current = nextBuff;
-            SetBuffIndex(buffIndex + 1);
             OnArtifactBuffAdd?.Invoke(current);
         }
     }
 
-    private void SetBuffIndex(int Index)
-    {
-        buffIndex = Mathf.Clamp(Index, -1, ArtifactEffectFactoryManager.GetTotalPieceBuffs() - 1);
-    }
+    //private void SetBuffIndex(int Index)
+    //{
+    //    buffIndex = Mathf.Clamp(Index, -1, ArtifactEffectFactoryManager.GetTotalPieceBuffs() - 1);
+    //}
 
     public void Remove(Artifact artifact)
     {
@@ -66,7 +68,6 @@ public class ArtifactFamily
         {
             ArtifactBuffInformation prevBuff = current;
             current = current.parentNode;
-            SetBuffIndex(buffIndex - 1);
             OnArtifactBuffRemove?.Invoke(prevBuff);
         }
 
@@ -78,6 +79,6 @@ public class ArtifactFamily
 
     public int GetBuffCurrentIndex()
     {
-        return buffIndex;
+        return -1;
     }
 }

@@ -9,36 +9,40 @@ using UnityEngine.UI;
 public class ArtifactPanelContent : MonoBehaviour
 {
     [SerializeField] private ScrollRect ScrollRect;
-    private TabGroup TabGroup;
     public ItemTypeTabGroup itemTypeTabGroup { get; private set; }
-    private Dictionary<ItemTypeSO, Transform> tabPanelDic;
+    private Dictionary<ItemTypeSO, Transform> tabPanelDic = new();
     public event Action<IData> OnItemQualitySelect;
-    private ItemManagerSO itemManagerSO;
-    private Dictionary<IData, ItemQuality> itemQualityDictionary;
+    private Dictionary<IData, ItemQuality> itemQualityDictionary = new();
     private Inventory inventory;
 
     private void Awake()
     {
-        itemQualityDictionary = new();
-        TabGroup = GetComponentInChildren<TabGroup>();
-        TabGroup.OnTabOptionChanged += TabGroup_OnTabOptionChanged;
-        itemTypeTabGroup = TabGroup.GetComponent<ItemTypeTabGroup>();
+        InitItemTypeTabGroup();
         InventoryManager.OnInventoryChanged += InventoryManager_OnInventoryChanged;
     }
+
+    private void InitItemTypeTabGroup()
+    {
+        if (itemTypeTabGroup != null)
+            return;
+
+        itemTypeTabGroup = GetComponentInChildren<ItemTypeTabGroup>();
+        itemTypeTabGroup.OnItemTypeTabOptionSelect += ItemTypeTabGroup_OnItemTypeTabOptionSelect;
+    }
+
+    private void ItemTypeTabGroup_OnItemTypeTabOptionSelect(ItemTypeTabOption ItemTypeTabOption)
+    {
+        ScrollRect.content = ItemTypeTabOption.GetPanel();
+    }
+
     private void Start()
     {
-        itemManagerSO = AssetManager.instance.ItemAssetManagerSO;
         InitTabPanelDic();
         Init();
     }
 
     private void InitTabPanelDic()
     {
-        if (tabPanelDic != null)
-            return;
-
-        tabPanelDic = new();
-
         ItemTypeTabOption[] itemTypeTabOptions = GetComponentsInChildren<ItemTypeTabOption>(true);
 
         foreach(var itemTypeTabOption in itemTypeTabOptions)
@@ -58,11 +62,6 @@ public class ArtifactPanelContent : MonoBehaviour
             return transform;
 
         return null;
-    }
-
-    private void TabGroup_OnTabOptionChanged(TabOption TabOption)
-    {
-        ScrollRect.content = TabOption.Panel;
     }
 
     private void Init()
@@ -111,7 +110,7 @@ public class ArtifactPanelContent : MonoBehaviour
         if (Panel == null)
             return;
 
-        ItemQuality itemQuality = itemManagerSO.CreateItemQualityObject(Item, Panel.transform);
+        ItemQuality itemQuality = AssetManager.instance.ItemAssetManagerSO.CreateItemQualityObject(Item, Panel.transform);
         itemQuality.OnItemQualitySelect += OnSelectedItemQuality;
         itemQualityDictionary.Add(Item, itemQuality);
     }
@@ -141,7 +140,11 @@ public class ArtifactPanelContent : MonoBehaviour
 
     private void OnDestroy()
     {
-        TabGroup.OnTabOptionChanged -= TabGroup_OnTabOptionChanged;
+        if (itemTypeTabGroup != null)
+        {
+            itemTypeTabGroup.OnItemTypeTabOptionSelect -= ItemTypeTabGroup_OnItemTypeTabOptionSelect;
+        }
+
         InventoryManager.OnInventoryChanged -= InventoryManager_OnInventoryChanged;
 
         if (inventory != null)

@@ -32,7 +32,7 @@ public class UpgradeAction : MonoBehaviour
 
     private void ItemContentDisplay_OnItemContentDisplayChanged()
     {
-        upgradableItem = itemContentDisplay.iData as UpgradableItems;
+        upgradableItem = itemContentDisplay.upgradableItem;
         UpdateVisuals();
     }
 

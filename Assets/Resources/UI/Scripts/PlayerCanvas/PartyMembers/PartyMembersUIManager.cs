@@ -8,7 +8,6 @@ public class PartyMembersUIManager : MonoBehaviour
 {
     private ObjectPool<PartyMemberContent> objectPool;
     [SerializeField] private GameObject PartyInfoPrefab;
-    private PartySystem partySystem;
     private PartySetup currentPartySetup;
     private Dictionary<PartyMember, PartyMemberContent> partyMemberContentDictionary = new();
 
@@ -19,35 +18,27 @@ public class PartyMembersUIManager : MonoBehaviour
         objectPool.CallbackPoolObject((p, i) => p.SetIndexKeyText(i + 1));
     }
 
-    private void Start()
+    private void OnEnable()
     {
-        partySystem = PartySystem.instance;
-        InitPartySetup();
+        PartySystem.OnActivePartyChanged += PartySystem_OnActivePartyChanged;
     }
 
-    private void InitPartySetup()
+    private void OnDisable()
     {
-        if (partySystem == null)
-            return;
-
-        partySystem.OnActivePartyChanged += PartySystem_OnActivePartyChanged;
-        UpdatePartySetup();
+        PartySystem.OnActivePartyChanged -= PartySystem_OnActivePartyChanged;
     }
-
-    private void UpdatePartySetup()
-    {
-        currentPartySetup = partySystem.activePartySetup;
-        UpdateVisual();
-    }
-
 
     private void PartySystem_OnActivePartyChanged()
     {
+        currentPartySetup = PartySystem.instance.activePartySetup;
         UpdateVisual();
     }
 
     private void UpdateVisual()
     {
+        if (currentPartySetup == null)
+            return;
+
         partyMemberContentDictionary.Clear();
         objectPool.ResetAll();
 
@@ -64,15 +55,6 @@ public class PartyMembersUIManager : MonoBehaviour
             {
                 partyMemberContentDictionary.Add(partySlot.partyMember, partyMemberPoolObject);
             }
-        }
-    }
-
-
-    private void OnDestroy()
-    {
-        if (partySystem == null)
-        {
-            partySystem.OnActivePartyChanged -= PartySystem_OnActivePartyChanged;
         }
     }
 }

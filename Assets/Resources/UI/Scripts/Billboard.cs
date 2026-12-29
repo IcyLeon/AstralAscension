@@ -22,30 +22,11 @@ public class Billboard : MonoBehaviour
 
     private void CameraInit()
     {
-        MainCamera = GetMainCamera();
+        MainCamera = Camera.main;
 
         Canvas canvas = GetComponent<Canvas>();
         if (canvas != null)
             canvas.worldCamera = MainCamera;
-    }
-
-    private Camera GetMainCamera()
-    {
-        Camera DefaultMain = Camera.main;
-
-        CameraManager cameraManager = CameraManager.instance;
-
-        if (cameraManager == null)
-            return DefaultMain;
-
-        MainCamera mainCamera = cameraManager.GetMainCamera(gameObject.scene);
-
-        if (mainCamera != null)
-        {
-            return mainCamera.Camera;
-        }
-
-        return DefaultMain;
     }
 
     private void SetGlobalScale(Vector3 globalScale)

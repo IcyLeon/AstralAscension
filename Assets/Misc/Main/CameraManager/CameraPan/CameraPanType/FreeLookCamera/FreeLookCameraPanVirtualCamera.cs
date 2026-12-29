@@ -1,3 +1,4 @@
+using Cinemachine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -15,8 +16,8 @@ public class FreeLookCameraPanVirtualCamera : CameraPanVirtualCam
         base.Awake();
 
         originalCameraDistance = cinemachine3rdPersonFollow.CameraDistance;
-        cameraZoomSpeed = cameraPanManager.CameraPanSelectionDataSO.CameraZoomSpeed;
-        cameraZoomSmoothingSpeed = cameraPanManager.CameraPanSelectionDataSO.CameraZoomSmoothingSpeed;
+        cameraZoomSpeed = GetCameraPanSelectionDataSO().CameraZoomSpeed;
+        cameraZoomSmoothingSpeed = GetCameraPanSelectionDataSO().CameraZoomSmoothingSpeed;
     }
 
     public override void OnEnter()
@@ -24,13 +25,21 @@ public class FreeLookCameraPanVirtualCamera : CameraPanVirtualCam
         base.OnEnter();
 
         targetCameraDistance = originalCameraDistance;
+
+        UpdateCameraDistance(targetCameraDistance);
     }
 
     protected override void Update()
     {
         base.Update();
 
-        cinemachine3rdPersonFollow.CameraDistance = Mathf.SmoothStep(cinemachine3rdPersonFollow.CameraDistance, targetCameraDistance, Time.unscaledDeltaTime * cameraZoomSmoothingSpeed);
+        UpdateCameraDistance(Mathf.SmoothStep(cinemachine3rdPersonFollow.CameraDistance, targetCameraDistance, Time.unscaledDeltaTime * cameraZoomSmoothingSpeed));
+
+    }
+
+    private void UpdateCameraDistance(float val)
+    {
+        cinemachine3rdPersonFollow.CameraDistance = val;
     }
 
     public override void OnScroll(float delta)
@@ -38,6 +47,11 @@ public class FreeLookCameraPanVirtualCamera : CameraPanVirtualCam
         base.OnScroll(delta);
 
         targetCameraDistance += Time.unscaledDeltaTime * cameraZoomSpeed * delta * -1f;
-        targetCameraDistance = Mathf.Clamp(targetCameraDistance, cameraPanManager.CameraPanSelectionDataSO.CameraDistanceRange.x, cameraPanManager.CameraPanSelectionDataSO.CameraDistanceRange.y);
+        ClampTargetCameraDistance();
+    }
+
+    private void ClampTargetCameraDistance()
+    {
+        targetCameraDistance = Mathf.Clamp(targetCameraDistance, GetCameraPanSelectionDataSO().CameraDistanceRange.x, GetCameraPanSelectionDataSO().CameraDistanceRange.y);
     }
 }

@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class MainPartySetupDisplay : MonoBehaviour
 {
-    private PartySystem partySystem;
     private PartySetupManager mainPartySetupManagerData;
     private int currentPartyIdx;
 
@@ -16,8 +15,16 @@ public class MainPartySetupDisplay : MonoBehaviour
     // Start is called before the first frame update
     private void Start()
     {
-        partySystem = PartySystem.instance;
         SubscribeEvents();
+    }
+
+    private void OnEnable()
+    {
+        SubscribeEvents();
+    }
+    private void OnDisable()
+    {
+        UnsubscribeEvents();
     }
 
     private void PartySystem_OnMainDataChanged()
@@ -27,23 +34,17 @@ public class MainPartySetupDisplay : MonoBehaviour
 
     private void SubscribeEvents()
     {
-        if (partySystem == null)
-            return;
-
-        partySystem.OnMainDataChanged += PartySystem_OnMainDataChanged;
+        PartySystem.OnMainDataChanged += PartySystem_OnMainDataChanged;
         UpdateMainData();
     }
     private void UnsubscribeEvents()
     {
-        if (partySystem == null)
-            return;
-
-        partySystem.OnMainDataChanged -= PartySystem_OnMainDataChanged;
+        PartySystem.OnMainDataChanged -= PartySystem_OnMainDataChanged;
     }
 
     private void UpdateMainData()
     {
-        mainPartySetupManagerData = partySystem.mainPartySetupManagerData;
+        mainPartySetupManagerData = PartySystem.instance.mainPartySetupManagerData;
     }
 
     private void OnDestroy()

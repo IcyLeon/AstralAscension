@@ -15,3 +15,5 @@ MonoBehaviour:
   <ItemType>k__BackingField: Goblet of Eonothem
   <ItemFamilyTypeSO>k__BackingField: {fileID: 11400000, guid: 0ab520dd19427964692298e658ef7257,
     type: 2}
+  <ItemTypeIcon>k__BackingField: {fileID: 21300000, guid: b89326ae64f35004f9b1055e25a45d66,
+    type: 3}

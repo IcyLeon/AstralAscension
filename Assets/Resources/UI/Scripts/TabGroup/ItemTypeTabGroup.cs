@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -11,26 +9,17 @@ public class ItemTypeTabGroup : MonoBehaviour
 {
     private TabGroup tabGroup;
     public ItemTypeTabOption[] itemTypeTabOptions { get; private set; }
-    private Dictionary<ItemTypeSO, ItemTypeTabOption> itemTypeTabOptionDic;
+    private Dictionary<ItemTypeSO, ItemTypeTabOption> itemTypeTabOptionDic = new();
     public event Action<ItemTypeTabOption> OnItemTypeTabOptionSelect;
 
     private void Awake()
     {
         tabGroup = GetComponent<TabGroup>();
-    }
-
-    private void Start()
-    {
         InitTabOptions();
     }
 
     private void InitTabOptions()
     {
-        if (itemTypeTabOptionDic != null)
-            return;
-
-        itemTypeTabOptionDic = new();
-
         foreach (var TabOption in tabGroup.tabOptions)
         {
             ItemTypeTabOption ItemTypeTabOption = TabOption.GetComponent<ItemTypeTabOption>();
@@ -55,8 +44,6 @@ public class ItemTypeTabGroup : MonoBehaviour
 
     public void SelectItemTypeTabOption(ItemTypeSO ItemTypeSO)
     {
-        InitTabOptions();
-
         if (!HasItemTypeSO(ItemTypeSO))
             return;
 

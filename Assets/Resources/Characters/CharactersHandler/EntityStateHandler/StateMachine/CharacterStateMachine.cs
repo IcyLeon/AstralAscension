@@ -2,7 +2,7 @@ using UnityEngine;
 
 public abstract class CharacterStateMachine : StateMachine
 {
-    protected StateMachineManager StateMachineManager;
+    protected StateMachineManager stateMachineManager;
     public Characters characters { get; }
     private Animator animator;
 
@@ -13,36 +13,36 @@ public abstract class CharacterStateMachine : StateMachine
         if (characterReuseableData != null)
             characterReuseableData.Update();
 
-        StateMachineManager.Update();
+        stateMachineManager.Update();
     }
 
     public bool IsInState<T>()
     {
-        return StateMachineManager.IsInState<T>();
+        return stateMachineManager.IsInState<T>();
     }
     public override void FixedUpdate()
     {
         base.FixedUpdate();
-        StateMachineManager.FixedUpdate();
+        stateMachineManager.FixedUpdate();
     }
 
     public override void LateUpdate()
     {
         base.LateUpdate();
-        StateMachineManager.LateUpdate();
+        stateMachineManager.LateUpdate();
     }
 
     public override void OnEnable()
     {
         base.OnEnable();
-        StateMachineManager.OnEnable();
-        StateMachineManager.ResetState();
+        stateMachineManager.OnEnable();
+        stateMachineManager.ResetState();
     }
 
     public override void OnDisable()
     {
         base.OnDisable();
-        StateMachineManager.OnDisable();
+        stateMachineManager.OnDisable();
 
         if (characterReuseableData != null)
             characterReuseableData.ResetData();
@@ -50,50 +50,50 @@ public abstract class CharacterStateMachine : StateMachine
 
     public virtual void OnAnimationTransition()
     {
-        StateMachineManager.OnAnimationTransition();
+        stateMachineManager.OnAnimationTransition();
     }
 
     public virtual void OnCollisionEnter(Collision collision)
     {
-        StateMachineManager.OnCollisionEnter(collision);
+        stateMachineManager.OnCollisionEnter(collision);
     }
 
     public virtual void OnCollisionExit(Collision collision)
     {
-        StateMachineManager.OnCollisionExit(collision);
+        stateMachineManager.OnCollisionExit(collision);
     }
 
     public virtual void OnCollisionStay(Collision collision)
     {
-        StateMachineManager.OnCollisionStay(collision);
+        stateMachineManager.OnCollisionStay(collision);
     }
     public virtual void OnTriggerEnter(Collider Collider)
     {
-        StateMachineManager.OnTriggerEnter(Collider);
+        stateMachineManager.OnTriggerEnter(Collider);
     }
 
     public virtual void OnTriggerExit(Collider Collider)
     {
-        StateMachineManager.OnTriggerExit(Collider);
+        stateMachineManager.OnTriggerExit(Collider);
     }
 
     public virtual void OnTriggerStay(Collider Collider)
     {
-        StateMachineManager.OnTriggerStay(Collider);
+        stateMachineManager.OnTriggerStay(Collider);
     }
 
     public void ChangeState(IState newState)
     {
-        StateMachineManager.ChangeState(newState);
+        stateMachineManager.ChangeState(newState);
     }
     protected void StartState(IState newState)
     {
-        StateMachineManager.StartState(newState);
+        stateMachineManager.StartState(newState);
     }
 
     public CharacterStateMachine(Characters Character)
     {
-        StateMachineManager = new StateMachineManager();
+        stateMachineManager = new StateMachineManager();
         characters = Character;
         animator = characters.Animator;
         InitComponent();
