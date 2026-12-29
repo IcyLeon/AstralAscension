@@ -7,7 +7,8 @@ using static CharacterTabAttributeActionManager;
 public static class TabAttributesMiscEvent
 {
     public static event Action<TAB_ATTRIBUTE> OnTabSwitch;
-    public static event Action OnTabReset;
+    public static event Action<CameraPanVirtualCam> OnCameraSwitch;
+    public static event Action OnReset;
 
     public static void Switch(TAB_ATTRIBUTE TAB_ATTRIBUTE)
     {
@@ -16,6 +17,11 @@ public static class TabAttributesMiscEvent
 
     public static void Reset()
     {
-        OnTabReset?.Invoke();
+        OnReset?.Invoke();
+    }
+
+    public static void SendCameraData(CameraPanVirtualCam CameraPanVirtualCam)
+    {
+        OnCameraSwitch?.Invoke(CameraPanVirtualCam);
     }
 }

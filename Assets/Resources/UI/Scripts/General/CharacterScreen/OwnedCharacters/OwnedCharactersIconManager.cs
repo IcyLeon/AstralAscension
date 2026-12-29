@@ -19,18 +19,17 @@ public class OwnedCharactersIconManager : MonoBehaviour
 
     private void CharacterScreenMiscEvent_OnCharacterSceneLoad(CharacterStorage CharacterStorage)
     {
-        characterStorage = CharacterStorage;
+        if (CharacterStorage == null || characterStorage == CharacterStorage)
+            return;
 
-        if (characterStorage != null)
-        {
-            characterStorage.OnCharacterAdd += CharacterStorage_OnCharacterAdd;
-            characterStorage.OnCharacterRemove += CharacterStorage_OnCharacterRemove;
-            UpdateVisual();
-        }
+        characterStorage = CharacterStorage;
+        characterStorage.OnCharacterAdd += CharacterStorage_OnCharacterAdd;
+        characterStorage.OnCharacterRemove += CharacterStorage_OnCharacterRemove;
+        ResetAll();
     }
 
 
-    private void UpdateVisual()
+    private void ResetAll()
     {
         if (characterSOIcons == null)
             return;

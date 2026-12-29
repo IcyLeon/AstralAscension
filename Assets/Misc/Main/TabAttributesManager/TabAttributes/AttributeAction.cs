@@ -5,9 +5,9 @@ using UnityEngine;
 public class AttributeAction : CharacterTabAttributeAction
 {
 
-    protected override void Awake()
+    protected override void Start()
     {
-        base.Awake();
+        base.Start();
     }
 
     public override void OnEnter()

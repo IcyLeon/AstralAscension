@@ -36,7 +36,7 @@ public abstract class PlayableCharacterStateMachine : DamageableCharacterStateMa
 
     public bool IsAirborne()
     {
-        return StateMachineManager.IsInState<PlayerAirborneState>();
+        return stateMachineManager.IsInState<PlayerAirborneState>();
     }
 
     public override void Update()

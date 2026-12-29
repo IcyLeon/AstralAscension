@@ -7,9 +7,9 @@ public class LookAtTargetOffsetData : MonoBehaviour
     [SerializeField] private Transform Start;
     [SerializeField] private Transform End;
 
-    public float GetDistanceBetweenTargets()
+    public Vector3 FromStartToEnd()
     {
-        return Vector3.Magnitude(Start.position - End.position);
+        return End.position - Start.position;
     }
 
     public Vector3 GetStartingPosition()

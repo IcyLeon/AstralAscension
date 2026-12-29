@@ -15,13 +15,12 @@ public class OutfitAttributesPanel : TabAttributesPanel
     {
         base.Awake();
         characterScreenPanel = GetComponentInParent<CharacterScreenPanel>();
-        characterScreenPanel.OnCharacterIconSelected += CharacterScreenPanel_OnCharacterIconSelected;
     }
 
     protected override void Start()
     {
         base.Start();
-        UpdateSkinStorage();
+        CharacterScreenPanel_OnCharacterIconSelected();
     }
 
     protected override void OnEnable()
@@ -29,7 +28,7 @@ public class OutfitAttributesPanel : TabAttributesPanel
         base.OnEnable();
         OutfitMiscEvent.OnSkinApply += OutfitMiscEvent_OnSkinApply;
         OutfitMiscEvent.OnSkinSelected += OutfitMiscEvent_OnSkinSelected;
-        UpdateSkinStorage();
+        characterScreenPanel.OnCharacterIconSelected += CharacterScreenPanel_OnCharacterIconSelected;
     }
 
     private void OutfitMiscEvent_OnSkinSelected(SkinSO SkinSO)
@@ -39,10 +38,6 @@ public class OutfitAttributesPanel : TabAttributesPanel
 
     private void OutfitMiscEvent_OnSkinApply(SkinSO SkinSO)
     {
-        if (SkinSO == null)
-            return;
-
-        skinStorage.EquipSkin(SkinSO);
         TabAttributesMiscEvent.Reset();
     }
 
@@ -51,22 +46,13 @@ public class OutfitAttributesPanel : TabAttributesPanel
         base.OnDisable();
         OutfitMiscEvent.OnSkinApply -= OutfitMiscEvent_OnSkinApply;
         OutfitMiscEvent.OnSkinSelected -= OutfitMiscEvent_OnSkinSelected;
-        UpdateSkinStorage();
+        characterScreenPanel.OnCharacterIconSelected -= CharacterScreenPanel_OnCharacterIconSelected;
+        CharacterScreenPanel_OnCharacterIconSelected();
     }
 
     private void CharacterScreenPanel_OnCharacterIconSelected()
     {
-        UpdateSkinStorage();
-    }
-
-    private void UpdateSkinStorage()
-    {
-        skinStorage = CharacterManager.instance.GetSkinStorage(characterScreenPanel.characterEquipmentManager.charactersSO);
+        skinStorage = CharacterManager.instance.GetSkinStorage(characterScreenPanel.characterEquipmentManager.charactersSO.ProfileSO);
         OnCharacterChanged?.Invoke();
-    }
-
-    private void OnDestroy()
-    {
-        characterScreenPanel.OnCharacterIconSelected -= CharacterScreenPanel_OnCharacterIconSelected;
     }
 }

@@ -16,5 +16,5 @@ public abstract class CharacterEquipment
 
     public abstract void UnEquip(IData Item);
 
-    public abstract IData GetExistingItem(IData Item);
+    public abstract IData Find(ItemTypeSO ItemTypeSO);
 }

@@ -47,6 +47,11 @@ public class PlayerAimController
         playerData.SmoothRotateToTargetRotation();
     }
 
+    public void LateUpdate()
+    {
+        playerData.SmoothRotateToTargetRotation();
+    }
+
     public void Update()
     {
         float angle = playerCameraManager.cameraMain.transform.eulerAngles.y;

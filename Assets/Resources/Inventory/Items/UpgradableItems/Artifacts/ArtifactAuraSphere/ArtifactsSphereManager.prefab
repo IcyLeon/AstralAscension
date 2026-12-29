@@ -51,7 +51,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2577738ee42d1374da4d9aaa8fb47b66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  distanceFromCharacter: 0.75
+  distanceFromCharacter: 0.65
 --- !u!114 &506884762413962492
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -14,7 +14,6 @@ public class ArtifactContentInformation : ItemContentInformation
     public override void UpdateItemContentInformation(IData IData)
     {
         UpdateArtifactSO(IData);
-        gameObject.SetActive(artifactSO != null);
 
         if (artifactSO == null)
             return;

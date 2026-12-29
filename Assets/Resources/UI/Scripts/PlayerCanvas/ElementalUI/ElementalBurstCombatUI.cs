@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class ElementalBurstCombatUI : SkillCombatUI
 {
     [SerializeField] private Material ElementalBurstMaterial;
+    [SerializeField] private GameObject ElementalBurstAura;
     [SerializeField] private Image EnergyFillImage;
     private Material burstMaterial;
     private Image backgroundImage;
@@ -17,7 +18,9 @@ public class ElementalBurstCombatUI : SkillCombatUI
         backgroundImage = BackgroundCanvasGroup.GetComponent<Image>();
         defaultBackgroundColor = backgroundImage.color;
 
+        int defaultRenderQueue = backgroundImage.materialForRendering.renderQueue;
         burstMaterial = Instantiate(ElementalBurstMaterial);
+        burstMaterial.renderQueue = defaultRenderQueue;
     }
 
     protected override void UpdateVisuals()
@@ -53,6 +56,7 @@ public class ElementalBurstCombatUI : SkillCombatUI
         EnergyFillImage.fillAmount = currentPlayableCharacterData.GetEnergyCostRatio();
         EnergyFillImage.gameObject.SetActive(!currentPlayableCharacterData.HasEnoughEnergy());
 
+        ElementalBurstAura.SetActive(currentPlayableCharacterData.HasEnoughEnergy());
 
         if (currentPlayableCharacterData.HasEnoughEnergy())
         {

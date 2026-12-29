@@ -8,7 +8,7 @@ public class ArtifactPieceSetsDisplayManager : MonoBehaviour
 {
     private ObjectPool<ArtifactPieceInfoDisplay> pieceInfoPool;
     [SerializeField] private GameObject ArtifactPieceInfoPrefab;
-    private ArtifactContentInformation ArtifactContentInformation;
+    private ArtifactContentInformation artifactContentInformation;
 
     private void Awake()
     {
@@ -26,30 +26,25 @@ public class ArtifactPieceSetsDisplayManager : MonoBehaviour
 
         pieceInfoPool.ResetAll();
 
-        ArtifactSO artifactSO = ArtifactContentInformation.artifactSO;
+        ArtifactSO artifactSO = artifactContentInformation.artifactSO;
 
         if (artifactSO == null)
             return;
 
-        foreach (var pieceStat in ArtifactContentInformation.artifactSO.ArtifactFamilySO.PieceBuffs)
+        foreach (var pieceStat in artifactContentInformation.artifactSO.ArtifactFamilySO.PieceBuffs)
         {
-            SetArtifactBuffPieceStat(pieceStat);
+            SetArtifactBuffPieceStat(pieceStat, artifactSO.ArtifactFamilySO);
         }
     }
 
-    public int GetTotalPieceInfo()
-    {
-        return pieceInfoPool.GetTotalAmount();
-    }
-
-    private void SetArtifactBuffPieceStat(ArtifactBuffPieceStat ArtifactBuffPieceStat)
+    private void SetArtifactBuffPieceStat(ArtifactBuffPieceStat ArtifactBuffPieceStat, ArtifactFamilySO ArtifactFamilySO)
     {
         ArtifactPieceInfoDisplay ArtifactPieceInfoDisplay = pieceInfoPool.GetPooledObject();
 
         if (ArtifactPieceInfoDisplay == null)
             return;
 
-        ArtifactPieceInfoDisplay.SetArtifactBuffPieceStat(ArtifactBuffPieceStat);
+        ArtifactPieceInfoDisplay.SetArtifactBuffPieceStat(ArtifactBuffPieceStat, ArtifactFamilySO);
     }
 
     public ArtifactPieceInfoDisplay GetArtifactPieceInfoDisplay(int index)
@@ -62,9 +57,9 @@ public class ArtifactPieceSetsDisplayManager : MonoBehaviour
         if (pieceInfoPool != null)
             return;
 
-        ArtifactContentInformation = GetComponentInParent<ArtifactContentInformation>();
-        ArtifactContentInformation.OnArtifactContentChanged += ArtifactContentInformation_OnArtifactContentChanged;
-        pieceInfoPool = new ObjectPool<ArtifactPieceInfoDisplay>(ArtifactPieceInfoPrefab, transform, 5);
+        artifactContentInformation = GetComponentInParent<ArtifactContentInformation>();
+        artifactContentInformation.OnArtifactContentChanged += ArtifactContentInformation_OnArtifactContentChanged;
+        pieceInfoPool = new ObjectPool<ArtifactPieceInfoDisplay>(ArtifactPieceInfoPrefab, transform, 3);
         UpdateVisual();
     }
 }

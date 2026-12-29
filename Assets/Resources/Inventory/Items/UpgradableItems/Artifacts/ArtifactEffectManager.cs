@@ -47,18 +47,16 @@ public class ArtifactEffectManager
     {
         artifactEquipment.OnArtifactFamilyAdd -= Inventory_OnArtifactFamilyAdd;
         artifactEquipment.OnArtifactFamilyRemove -= Inventory_OnArtifactFamilyRemove;
-
-        for (int i = artifactEquipment.artifactFamilyList.Count - 1; i >= 0; i--)
-        {
-            Inventory_OnArtifactFamilyRemove(artifactEquipment.artifactFamilyList.ElementAt(i).Value);
-        }
+        artifactEquipment.OnDestroy();
     }
 
-    public int GetBuffCurrentIndex(ArtifactFamilySO artifactFamilySO)
+    public int GetBuffCurrentIndex(ArtifactFamilySO ArtifactFamilySO)
     {
-        if (!artifactEquipment.artifactFamilyList.TryGetValue(artifactFamilySO, out ArtifactFamily artifactFamily))
+        ArtifactFamily ArtifactFamily = artifactEquipment.GetArtifactFamily(ArtifactFamilySO);
+
+        if (ArtifactFamily == null)
             return -1;
 
-        return artifactFamily.GetBuffCurrentIndex();
+        return ArtifactFamily.GetBuffCurrentIndex();
     }
 }

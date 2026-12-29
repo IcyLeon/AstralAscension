@@ -11,7 +11,6 @@ using DG.Tweening;
 [DisallowMultipleComponent]
 public class ItemQuality : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private ItemManagerSO ItemAssetManagerSO;
     [SerializeField] private TextMeshProUGUI DisplayText;
     [Range(8, 15)]
     [SerializeField] private int LimitTextAmount;
@@ -35,25 +34,10 @@ public class ItemQuality : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         }
     }
 
-    private void InitAssets()
-    {
-        if (itemQualityDisplayData == null)
-            return;
-
-        InitAssetManager();
-    }
 
     public void Select()
     {
         OnItemQualitySelect?.Invoke(itemQualityDisplayData.iData);
-    }
-
-    private void InitAssetManager()
-    {
-        if (ItemAssetManagerSO != null)
-            return;
-
-        ItemAssetManagerSO = instance.ItemAssetManagerSO;
     }
 
     public void SetIData(ItemQualityDisplayData ItemQualityDisplayData)
@@ -68,8 +52,6 @@ public class ItemQuality : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     private void UpdateVisual()
     {
-        InitAssets();
-
         ItemBackgroundImage.sprite = itemQualityDisplayData.iData.GetRaritySO().ItemQualityBackground;
         ItemImage.sprite = itemQualityDisplayData.iData.GetIcon();
         UpdateDisplayText();

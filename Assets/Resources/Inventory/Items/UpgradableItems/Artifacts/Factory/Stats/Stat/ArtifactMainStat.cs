@@ -23,10 +23,10 @@ public class ArtifactMainStat : ArtifactStat
         statsValue = PreviewMainStat(artifact.level);
     }
 
-    protected override void InitStatsInfo()
+    protected override ArtifactStatsInfo InitStatsInfo()
     {
         artifactMainStatsTypeInfo = artifact.artifactManagerSO.GetArtifactMainStatsTypeInfo(artifact.GetTypeSO());
-        statInfo = artifact.artifactManagerSO.GetRandomStats(artifactMainStatsTypeInfo.ArtifactStatsInfo.ToList());
+        return artifact.artifactManagerSO.GetRandomStats(artifactMainStatsTypeInfo.ArtifactStatsInfo.ToList());
     }
 
     public ArtifactMainStat(Artifact Artifact) : base(Artifact)

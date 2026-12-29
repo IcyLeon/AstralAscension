@@ -33,7 +33,15 @@ public class KeqingAimState : StellarRestorationState
     public override void FixedUpdate()
     {
         base.FixedUpdate();
-        playerAimController.FixedUpdate();
+        //UpdateAim();
+        //playerAimController.FixedUpdate();
+ 
+    }
+
+    public override void LateUpdate()
+    {
+        base.LateUpdate();
+        playerAimController.LateUpdate();
     }
 
     private void ElementalSkill_canceled(UnityEngine.InputSystem.InputAction.CallbackContext obj)
@@ -47,13 +55,17 @@ public class KeqingAimState : StellarRestorationState
     public override void Update()
     {
         base.Update();
+        UpdateAim();
+        playerAimController.Update();
+    }
 
+    private void UpdateAim()
+    {
         Vector3 origin = playableCharacter.GetCenterBound();
         Vector3 originalTargetPos = playableCharacterStateMachine.player.playerCameraManager.GetTargetCameraRayPosition(Range + GetOffSet(origin));
         Vector3 targetPos = Player.GetRayPosition(origin, originalTargetPos - origin, Range);
         stellarRestoration.stellarRestorationReusableData.SetTargetPosition(targetPos);
         playerAimController.SetTargetPosition(targetPos);
-        playerAimController.Update();
     }
 
     private float GetOffSet(Vector3 EmitterPos)

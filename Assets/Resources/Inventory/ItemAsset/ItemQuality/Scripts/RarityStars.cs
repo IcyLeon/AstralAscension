@@ -1,12 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static AssetManager;
+
 
 public class RarityStars : MonoBehaviour
 {
     private ObjectPool<MonoBehaviour> starPool;
-    private ItemManagerSO ItemAssetManagerSO;
     private ItemQuality itemQuality;
 
     private void Awake()
@@ -16,7 +15,6 @@ public class RarityStars : MonoBehaviour
 
     private void Start()
     {
-        ItemAssetManagerSO = instance.ItemAssetManagerSO;
         SpawnStars();
     }
 
@@ -25,7 +23,7 @@ public class RarityStars : MonoBehaviour
         if (starPool != null)
             return;
 
-        starPool = new ObjectPool<MonoBehaviour>(ItemAssetManagerSO.StarPrefab, transform, (int)itemQuality.itemQualityDisplayData.iData.GetRaritySO().Rarity, true);
+        starPool = new ObjectPool<MonoBehaviour>(AssetManager.instance.ItemAssetManagerSO.StarPrefab, transform, (int)itemQuality.itemQualityDisplayData.iData.GetRaritySO().Rarity, true);
     }
 
 }

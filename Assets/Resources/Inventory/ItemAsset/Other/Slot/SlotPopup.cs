@@ -8,10 +8,9 @@ using UnityEngine.UI;
 public class SlotPopup : MonoBehaviour
 {
     [SerializeField] private GameObject MainPanel;
-    private ItemManagerSO ItemManagerSO;
     [SerializeField] private ScrollRect ScrollRect;
     [SerializeField] private ItemCard itemCard;
-    private SlotManager slotManager;
+    [SerializeField] private SlotManager SlotManager;
 
     private Dictionary<ItemFamilyTypeSO, Dictionary<IData, ItemQualityIEntity>> itemQualityDictionary = new();
     private List<ItemQualityIEntity> sortedEntities;
@@ -26,17 +25,21 @@ public class SlotPopup : MonoBehaviour
         InventoryManager.OnInventoryChanged += InventoryManager_OnInventoryChanged;
     }
 
-    public void SetSlotManager(SlotManager SlotManager)
+    private void OnEnable()
     {
-        if (slotManager != null)
-            return;
-
-        slotManager = SlotManager;
-        slotManager.OnSlotChanged += SlotManager_OnSlotChanged;
-        slotManager.OnSlotSelected += SlotManager_OnSlotSelected;
-        slotManager.OnSlotItemAdd += SlotManager_OnSlotItemAdd;
-        slotManager.OnSlotItemRemove += SlotManager_OnSlotItemRemove;
+        SlotManager.OnSlotChanged += SlotManager_OnSlotChanged;
+        SlotManager.OnSlotSelected += SlotManager_OnSlotSelected;
+        SlotManager.OnSlotItemAdd += SlotManager_OnSlotItemAdd;
+        SlotManager.OnSlotItemRemove += SlotManager_OnSlotItemRemove;
     }
+    private void OnDisable()
+    {
+        SlotManager.OnSlotChanged -= SlotManager_OnSlotChanged;
+        SlotManager.OnSlotSelected -= SlotManager_OnSlotSelected;
+        SlotManager.OnSlotItemAdd -= SlotManager_OnSlotItemAdd;
+        SlotManager.OnSlotItemRemove -= SlotManager_OnSlotItemRemove;
+    }
+
 
     private void SlotManager_OnSlotChanged(Slot Slot)
     {
@@ -46,7 +49,7 @@ public class SlotPopup : MonoBehaviour
     public void SetIItem(IData IData)
     {
         iData = IData;
-        slotManager.SetIItem(iData);
+        SlotManager.SetIItem(iData);
         UpdateSlotContent();
     }
 
@@ -80,7 +83,6 @@ public class SlotPopup : MonoBehaviour
             return;
         }
 
-        ItemManagerSO = AssetManager.instance.ItemAssetManagerSO;
         InventoryManager_OnInventoryChanged(InventoryManager.instance.inventory);
     }
 
@@ -137,12 +139,12 @@ public class SlotPopup : MonoBehaviour
 
     public List<IEntity> GetAllSlotEntities()
     {
-        return slotManager.GetAllSlotEntities();
+        return SlotManager.GetAllSlotEntities();
     }
 
     private void Inventory_OnItemAdd(Item Item)
     {
-        ItemQuality itemQuality = ItemManagerSO.CreateItemQualityObject(Item, ScrollRect.content);
+        ItemQuality itemQuality = AssetManager.instance.ItemAssetManagerSO.CreateItemQualityObject(Item, ScrollRect.content);
         ItemQualityIEntity itemQualityIEntity = itemQuality.GetComponent<ItemQualityIEntity>();
         itemQuality.OnItemQualitySelect += OnSelectedItemQualityButton;
         itemQualityIEntity.ItemQualitySelection.OnRemoveClick += ItemQualitySelection_OnRemoveClick;
@@ -242,7 +244,7 @@ public class SlotPopup : MonoBehaviour
             ItemQualityIEntity ItemQualityIEntity = sortedEntities[index];
 
             if (!ItemQualityIEntity.gameObject.activeSelf || ItemQualityIEntity.iEntity.GetRaritySO().Rarity > MaxRarity ||
-                !slotManager.CanManualAdd(ItemQualityIEntity.iEntity))
+                !SlotManager.CanManualAdd(ItemQualityIEntity.iEntity))
             {
                 amount++;
                 continue;
@@ -256,7 +258,7 @@ public class SlotPopup : MonoBehaviour
 
     private void ItemQualitySelection_OnRemoveClick(ItemQualityIEntity ItemQualityIEntity)
     {
-        Slot slot = slotManager.Contains(GetIItem(ItemQualityIEntity));
+        Slot slot = SlotManager.Contains(GetIItem(ItemQualityIEntity));
 
         if (slot != null)
         {
@@ -320,7 +322,7 @@ public class SlotPopup : MonoBehaviour
     {
         RevealItemCard(IData);
 
-        if (!slotManager.CanManualAdd(IData))
+        if (!SlotManager.CanManualAdd(IData))
             return;
 
         AddEntityToSlot(IData);
@@ -328,7 +330,7 @@ public class SlotPopup : MonoBehaviour
 
     public bool AddEntityToSlot(IData iData)
     {
-        return slotManager.TryAddEntityToSlot(iData);
+        return SlotManager.TryAddEntityToSlot(iData);
     }
 
     private IData GetIItem(ItemQualityIEntity itemQuality)
@@ -356,11 +358,6 @@ public class SlotPopup : MonoBehaviour
 
     private void OnDestroy()
     {
-        slotManager.OnSlotChanged -= SlotManager_OnSlotChanged;
-        slotManager.OnSlotSelected -= SlotManager_OnSlotSelected;
-        slotManager.OnSlotItemAdd -= SlotManager_OnSlotItemAdd;
-        slotManager.OnSlotItemRemove -= SlotManager_OnSlotItemRemove;
-
         InventoryManager.OnInventoryChanged -= InventoryManager_OnInventoryChanged;
 
         if (inventory != null)

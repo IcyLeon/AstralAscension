@@ -10,7 +10,7 @@ public class CharacterManager : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float ProbabilityPlayVO;
 
-    private Dictionary<CharactersSO, SkinStorage> playableCharactersSOs = new();
+    private Dictionary<CharacterProfileSO, SkinStorage> playableCharactersSOs = new();
 
     public CharacterStorage mainCharacterStorage { get; private set; }
 
@@ -30,12 +30,12 @@ public class CharacterManager : MonoBehaviour
         LoadCharactersSO();
     }
 
-    public SkinStorage GetSkinStorage(CharactersSO CharactersSO)
+    public SkinStorage GetSkinStorage(CharacterProfileSO CharacterProfileSO)
     {
-        if (!playableCharactersSOs.ContainsKey(CharactersSO))
+        if (!playableCharactersSOs.ContainsKey(CharacterProfileSO))
             return null;
 
-        return playableCharactersSOs[CharactersSO];
+        return playableCharactersSOs[CharacterProfileSO];
     }
 
     public CharacterDataStat GetCharacterDataStat(PlayerCharactersSO PlayerCharactersSO)
@@ -49,7 +49,7 @@ public class CharacterManager : MonoBehaviour
 
         foreach (var CharactersSO in playableCharactersSOList)
         {
-            playableCharactersSOs.Add(CharactersSO, new SkinStorage(CharactersSO.GetPlayerCharacterProfileSO()));
+            playableCharactersSOs.Add(CharactersSO.ProfileSO, new SkinStorage(CharactersSO.GetPlayerCharacterProfileSO()));
             mainCharacterStorage.AddCharacterData(CharactersSO, CharactersSO.CreateCharacterDataStat());
         }
     }

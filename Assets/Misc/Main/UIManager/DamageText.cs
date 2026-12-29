@@ -25,7 +25,6 @@ public class DamageText : MonoBehaviour
     }
     private void Start()
     {
-        mainCamera = GetMainCamera();
         ResetOffset();
     }
 
@@ -116,17 +115,5 @@ public class DamageText : MonoBehaviour
         Vector2 pos = mainCamera.WorldToScreenPoint(originPosition);
         offsetPosition += vel * Time.deltaTime; 
         rt.anchoredPosition = pos + offsetPosition;
-    }
-
-    private Camera GetMainCamera()
-    {
-        CameraManager cameraManager = CameraManager.instance;
-
-        MainCamera mainCamera = cameraManager.GetMainCamera(gameObject.scene);
-
-        if (mainCamera == null)
-            return null;
-
-        return mainCamera.Camera;
     }
 }

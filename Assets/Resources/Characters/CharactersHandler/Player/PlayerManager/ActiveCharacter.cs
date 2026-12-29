@@ -13,7 +13,6 @@ public class ActiveCharacter : MonoBehaviour
     private PartySetup currentPartySetup;
     private PartyMember currentPartyMember;
     private Dictionary<PartyMember, DamageableCharacters> charactersList = new();
-    private PartySystem partySystem;
 
     private void Awake()
     {
@@ -25,17 +24,13 @@ public class ActiveCharacter : MonoBehaviour
     private void OnEnable()
     {
         SubscribeInputEvents();
+        SubscribeActivePartyEvents();
     }
 
     private void OnDisable()
     {
         UnsubscribeInputEvents();
-    }
-
-    private void Start()
-    {
-        partySystem = PartySystem.instance;
-        SubscribeActivePartyEvents();
+        UnsubscribeActivePartyEvents();
     }
 
     private void SubscribeInputEvents()
@@ -49,19 +44,13 @@ public class ActiveCharacter : MonoBehaviour
     }
     private void SubscribeActivePartyEvents()
     {
-        if (partySystem == null)
-            return;
-
-        partySystem.OnActivePartyChanged += PartySystem_OnActivePartyChanged;
-        UpdateCurrentParty();
+        PartySystem.OnActivePartyChanged += PartySystem_OnActivePartyChanged;
+        PartySystem_OnActivePartyChanged();
 
     }
     private void UnsubscribeActivePartyEvents()
     {
-        if (partySystem == null)
-            return;
-
-        partySystem.OnActivePartyChanged -= PartySystem_OnActivePartyChanged;
+        PartySystem.OnActivePartyChanged -= PartySystem_OnActivePartyChanged;
     }
 
     private bool CanSwitchCharacter(PlayableCharacters pc)
@@ -74,15 +63,14 @@ public class ActiveCharacter : MonoBehaviour
 
     private void PartySystem_OnActivePartyChanged()
     {
-        UpdateCurrentParty();
-    }
+        if (!PartySystem.instance)
+            return;
 
-    private void UpdateCurrentParty()
-    {
         UnsubscribeCurrentParty();
-        currentPartySetup = partySystem.activePartySetup;
+        currentPartySetup = PartySystem.instance.activePartySetup;
         SubscribeCurrentParty();
     }
+
 
     private void UnsubscribeCurrentParty()
     {
@@ -217,7 +205,6 @@ public class ActiveCharacter : MonoBehaviour
     private void OnDestroy()
     {
         UnsubscribeCurrentParty();
-        UnsubscribeActivePartyEvents();
         UnsubscribeInputEvents();
     }
 

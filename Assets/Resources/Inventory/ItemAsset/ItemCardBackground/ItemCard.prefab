@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 8282520617852968459}
   - component: {fileID: 8183965186451154908}
   - component: {fileID: 8753219542810586670}
-  - component: {fileID: 6414291400892011440}
   m_Layer: 5
   m_Name: PieceSets
   m_TagString: Untagged
@@ -79,26 +78,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ArtifactPieceInfoPrefab: {fileID: 8325368360194814736, guid: 500460400aca67249bcfad64db70bbc7,
     type: 3}
---- !u!114 &6414291400892011440
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 94287882738697858}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de69b7a695d3ba240821f662407edfb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ItemContentDisplay: {fileID: 2279830095791934825}
-  StatsHighlightContent:
-    <SuccessColor>k__BackingField:
-      serializedVersion: 2
-      rgba: 4285046371
-    <DefaultColor>k__BackingField:
-      serializedVersion: 2
-      rgba: 4286280822
 --- !u!1 &615013197526919905
 GameObject:
   m_ObjectHideFlags: 0
@@ -2455,6 +2434,7 @@ GameObject:
   - component: {fileID: 8409771289998629783}
   - component: {fileID: 2605076178910800539}
   - component: {fileID: 2279830095791934825}
+  - component: {fileID: 8447541864276218185}
   m_Layer: 5
   m_Name: ItemCard
   m_TagString: Untagged
@@ -2495,7 +2475,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66817448ea0a8f04590ac7c88ea016f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ItemContentDisplay: {fileID: 2279830095791934825}
+  BaseItemContent: {fileID: 8447541864276218185}
   CardImage: {fileID: 8409771288839019723}
 --- !u!114 &2279830095791934825
 MonoBehaviour:
@@ -2509,14 +2489,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28daf319f189c7246a3bb7d12fd52413, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  BaseItemContent: {fileID: 8447541864276218185}
+  UpgradableContent: {fileID: 8409771288249635312}
+  LockItem: {fileID: 6929566012110931600}
+  LevelTxt: {fileID: 8409771288260836190}
+--- !u!114 &8447541864276218185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8409771289998629782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d02a7a3ccac90546a9ae25c56a6f438, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   ItemNameTxt: {fileID: 8409771288791454753}
   ItemTypeTxt: {fileID: 8409771288547342974}
   ItemDescTxt: {fileID: 8409771289125318158}
   ItemImage: {fileID: 1188457793800956236}
   StarContainerTransform: {fileID: 0}
-  LevelContent: {fileID: 8409771288249635312}
-  LockItem: {fileID: 6929566012110931600}
-  LevelTxt: {fileID: 8409771288260836190}
 --- !u!1001 &758083542213601409
 PrefabInstance:
   m_ObjectHideFlags: 0

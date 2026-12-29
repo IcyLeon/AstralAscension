@@ -33,6 +33,12 @@ public class CameraPanManager : MonoBehaviour
         uiController.characterDisplayInputAction.Look.performed += Look_performed;
     }
 
+    private void OnDestroy()
+    {
+        uiController.characterDisplayInputAction.Zoom.performed -= Zoom_performed;
+        uiController.characterDisplayInputAction.Look.performed -= Look_performed;
+    }
+
     private void Look_performed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
     {
         if (currentPanVirtualCam == null || !UICanvas.IsValid())

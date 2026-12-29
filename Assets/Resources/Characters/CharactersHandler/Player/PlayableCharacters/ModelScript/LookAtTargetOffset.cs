@@ -2,50 +2,84 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DisallowMultipleComponent]
 public class LookAtTargetOffset : MonoBehaviour
 {
-    [Range(0f, 1f)]
-    [SerializeField] private float AnimationTime;
+    [SerializeField] private AnimationCurve MagitudeScaler;
+    [SerializeField] private float transitionSpeed;
     private LookAtTargetOffsetData lookAtTargetOffsetData;
-    private Coroutine transitionAnimation;
+    private CameraPanVirtualCam cameraPanVirtualCam;
+    private Vector3 originalPosition;
+    private Vector3 targetPosition;
+    private Camera cameraMain;
 
+    private void Awake()
+    {
+        cameraMain = Camera.main;
+    }
 
     private void OnEnable()
     {
         CharacterDisplayMiscEvent.OnCharacterShowcase += CharacterDisplayMiscEvent_OnCharacterShowcase;
+        TabAttributesMiscEvent.OnCameraSwitch += TabAttributesMiscEvent_OnCameraSwitch;
     }
+
+    private void TabAttributesMiscEvent_OnCameraSwitch(CameraPanVirtualCam CameraPanVirtualCam)
+    {
+        cameraPanVirtualCam = CameraPanVirtualCam;
+        UpdateTargetPosition();
+    }
+
+
+    private void UpdateTargetPosition()
+    {
+        if (lookAtTargetOffsetData == null || cameraPanVirtualCam == null)
+            return;
+
+        Vector3 startToEndVector = lookAtTargetOffsetData.FromStartToEnd();
+
+        Vector3 targetDir = cameraPanVirtualCam.cinemachine3rdPersonFollow.FollowTarget.position - cameraMain.transform.position;
+
+        float maxDistance = cameraPanVirtualCam.GetCameraPanSelectionDataSO().CameraDistanceRange.y;
+        float minDistance = cameraPanVirtualCam.GetCameraPanSelectionDataSO().CameraDistanceRange.x;
+        float lengthOffset = maxDistance - targetDir.magnitude;
+
+        float scale = lengthOffset / (maxDistance - minDistance);
+
+        targetPosition = originalPosition + startToEndVector * MagitudeScaler.Evaluate(scale);
+    }
+
+    private void Update()
+    {
+        UpdateTargetPosition();
+        SmoothTargetPosition();
+    }
+
 
     private void CharacterDisplayMiscEvent_OnCharacterShowcase(CharactersSO CharactersSO, ModelsHandler ModelsHandler)
     {
         lookAtTargetOffsetData = ModelsHandler.GetComponentInChildren<LookAtTargetOffsetData>();
-        StartAnimation(lookAtTargetOffsetData.GetStartingPosition());
+        UpdateOriginalPosition(lookAtTargetOffsetData.GetStartingPosition());
     }
 
-    private IEnumerator PositionAnimation(Vector3 StartingPosition)
+    private void SmoothTargetPosition()
     {
-        float animationTime = AnimationTime;
-        float dt = 0;
-
-        while (dt < animationTime)
-        {
-            transform.position = Vector3.Lerp(transform.position, StartingPosition, dt / animationTime);
-            dt += Time.unscaledDeltaTime;
-            yield return null;
-        }
-
-        transform.position = StartingPosition;
+        UpdatePosition(Vector3.Lerp(transform.position, targetPosition, Time.unscaledDeltaTime * transitionSpeed));
     }
 
-    private void StartAnimation(Vector3 StartingPosition)
+    private void UpdatePosition(Vector3 pos)
     {
-        if (transitionAnimation != null)
-            StopCoroutine(transitionAnimation);
+        transform.position = pos;
+    }
 
-        transitionAnimation = StartCoroutine(PositionAnimation(StartingPosition));
+    private void UpdateOriginalPosition(Vector3 pos)
+    {
+        originalPosition = pos;
     }
 
     private void OnDisable()
     {
         CharacterDisplayMiscEvent.OnCharacterShowcase -= CharacterDisplayMiscEvent_OnCharacterShowcase;
+        TabAttributesMiscEvent.OnCameraSwitch -= TabAttributesMiscEvent_OnCameraSwitch;
     }
 }

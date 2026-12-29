@@ -62,6 +62,18 @@ public class PlayerData
         movementInput = player.playerController.playerInputAction.Movement.ReadValue<Vector2>();
     }
 
+    //public void SmoothRotateToTargetRotation()
+    //{
+    //    float currentAngleY = player.Rb.transform.eulerAngles.y;
+    //    if (currentAngleY == targetYawRotation)
+    //    {
+    //        return;
+    //    }
+
+    //    float angle = Mathf.SmoothDampAngle(currentAngleY, targetYawRotation, ref dampedTargetRotationCurrentVelocity, rotationTime - dampedTargetRotationPassedTime);
+    //    dampedTargetRotationPassedTime = Mathf.Clamp(dampedTargetRotationPassedTime + Time.fixedDeltaTime, 0f, rotationTime);
+    //    player.Rb.MoveRotation(Quaternion.Euler(0f, angle, 0f));
+    //}
     public void SmoothRotateToTargetRotation()
     {
         float currentAngleY = player.Rb.transform.eulerAngles.y;
@@ -71,9 +83,10 @@ public class PlayerData
         }
 
         float angle = Mathf.SmoothDampAngle(currentAngleY, targetYawRotation, ref dampedTargetRotationCurrentVelocity, rotationTime - dampedTargetRotationPassedTime);
-        dampedTargetRotationPassedTime = Mathf.Clamp(dampedTargetRotationPassedTime + Time.fixedDeltaTime, 0f, rotationTime);
+        dampedTargetRotationPassedTime = Mathf.Clamp(dampedTargetRotationPassedTime + Time.deltaTime, 0f, rotationTime);
         player.Rb.MoveRotation(Quaternion.Euler(0f, angle, 0f));
     }
+
 
     public void UpdateTargetRotationData(float angle, bool RotateInstant = false)
     {

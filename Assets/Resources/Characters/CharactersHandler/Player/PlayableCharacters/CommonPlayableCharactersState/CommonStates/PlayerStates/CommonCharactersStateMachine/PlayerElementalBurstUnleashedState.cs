@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class PlayerElementalBurstUnleashedState : PlayerElementalBurstState
 {
-    public PlayerElementalBurstUnleashedState(SkillStateMachine Skill) : base(Skill)
+    public ElementalBurstStateMachine elementalBurst { get; }
+
+    public PlayerElementalBurstUnleashedState(ElementalBurstStateMachine Skill) : base(Skill)
     {
+        elementalBurst = Skill;
     }
 
     public override void OnAnimationTransition()
@@ -13,14 +16,6 @@ public class PlayerElementalBurstUnleashedState : PlayerElementalBurstState
         base.OnAnimationTransition();
 
         TransitBurstState();
-    }
-
-    public ElementalBurstStateMachine elementalBurst
-    {
-        get
-        {
-            return skill as ElementalBurstStateMachine;
-        }
     }
 
     protected virtual void TransitBurstState()

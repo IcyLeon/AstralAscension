@@ -13,11 +13,20 @@ public class CharacterStatsInformationPanel : MonoBehaviour
     private void Awake()
     {
         characterScreenPanel = GetComponentInParent<CharacterScreenPanel>();
-        characterScreenPanel.OnCharacterIconSelected += CharacterScreenPanel_OnIconSelected;
-        UpdateVisual();
     }
 
-    private void UpdateVisual()
+    private void OnEnable()
+    {
+        characterScreenPanel.OnCharacterIconSelected += CharacterScreenPanel_OnIconSelected;
+        CharacterScreenPanel_OnIconSelected();
+    }
+
+    private void OnDisable()
+    {
+        characterScreenPanel.OnCharacterIconSelected -= CharacterScreenPanel_OnIconSelected;
+    }
+
+    private void CharacterScreenPanel_OnIconSelected()
     {
         characterEquipmentManager = characterScreenPanel.characterEquipmentManager;
 
@@ -26,27 +35,5 @@ public class CharacterStatsInformationPanel : MonoBehaviour
 
         CharacterNameTxt.text = characterEquipmentManager.charactersSO.GetName();
         CharacterDescTxt.text = characterEquipmentManager.charactersSO.GetDescription();
-    }
-
-    private void CharacterScreenPanel_OnIconSelected()
-    {
-        UpdateVisual();
-    }
-
-    private void OnDestroy()
-    {
-        characterScreenPanel.OnCharacterIconSelected -= CharacterScreenPanel_OnIconSelected;
-    }
-
-    // Start is called before the first frame update
-    private void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    private void Update()
-    {
-        
     }
 }

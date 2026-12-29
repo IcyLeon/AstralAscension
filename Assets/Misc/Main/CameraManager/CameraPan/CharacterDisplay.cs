@@ -1,7 +1,9 @@
+using CharacterDisplayScreen;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class CharacterDisplay : MonoBehaviour
@@ -15,7 +17,7 @@ public class CharacterDisplay : MonoBehaviour
     private void Awake()
     {
         CharacterScreenMiscEvent.OnSceneLoad += CharacterScreenMiscEvent_OnCharacterSceneLoad;
-        outfitDisplayController = new();
+        outfitDisplayController = new OutfitDisplayController();
     }
 
     private void CharacterScreenMiscEvent_OnCharacterSceneLoad(CharacterStorage CharacterStorage)
@@ -54,26 +56,30 @@ public class CharacterDisplay : MonoBehaviour
 
     private void OwnedCharacterButtonMiscEvent_OnCharacterIconSelected(CharacterEquipmentManager CharacterEquipmentManager)
     {
-        SwitchCharacter(CharacterEquipmentManager.charactersSO);
+        CharactersSO CharactersSO = CharacterEquipmentManager.charactersSO;
+
+        if (!characterObjectsDic.ContainsKey(CharactersSO))
+            return;
+
+        SwitchCharacter(CharactersSO);
     }
 
     private void CharacterStorage_OnCharacterAdd(CharactersSO CharactersSO)
     {
         ModelsHandler modelsHandler = Instantiate(ModelsHandlerPrefab, transform).GetComponent<ModelsHandler>();
+        modelsHandler.SetPlayerCharacterProfileSO(CharactersSO.ProfileSO);
+        outfitDisplayController.DisplaySkin(modelsHandler);
+        modelsHandler.AddComponent<PoseController>();
         characterObjectsDic.Add(CharactersSO, modelsHandler);
     }
 
     private void SwitchCharacter(CharactersSO CharactersSO)
     {
-        if (!characterObjectsDic.ContainsKey(CharactersSO))
-            return;
-
-        ModelsHandler modelsHandler = characterObjectsDic[CharactersSO];
-        CharacterDisplayMiscEvent.Show(CharactersSO, modelsHandler);
-
         foreach (var CharacterSOKey in characterObjectsDic.Keys)
             characterObjectsDic[CharacterSOKey].gameObject.SetActive(CharacterSOKey == CharactersSO);
 
+        outfitDisplayController.DisplaySkin(characterObjectsDic[CharactersSO]);
+        CharacterDisplayMiscEvent.Show(CharactersSO, characterObjectsDic[CharactersSO]);
     }
 
     private void ResetList()
@@ -94,6 +100,5 @@ public class CharacterDisplay : MonoBehaviour
     {
         CharacterScreenMiscEvent.OnSceneLoad -= CharacterScreenMiscEvent_OnCharacterSceneLoad;
         UnsubscribeStorageEvents();
-        outfitDisplayController.OnDestroy();
     }
 }

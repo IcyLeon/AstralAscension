@@ -6,6 +6,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 public class Artifact : UpgradableItems
 {
+    private const int SUB_STATE_UPGRADE_THRESHOLD = 4;
     public ArtifactManagerSO artifactManagerSO { get; private set; }
     public ArtifactMainStat mainStat { get; private set; }
     public Dictionary<ArtifactStatSO, ArtifactSubStat> subStats { get; private set; }
@@ -60,7 +61,8 @@ public class Artifact : UpgradableItems
     {
         base.UpgradeItemAction();
         mainStat.Upgrade();
-        if (level % 4 == 0 && amount != 0)
+
+        if (level % SUB_STATE_UPGRADE_THRESHOLD == 0 && amount != 0)
         {
             if (!HasMaxedOutSubStats())
             {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CharacterScreenPanel : MonoBehaviour
+public class CharacterScreenPanel : PanelUI
 {
     [field: SerializeField] public UpgradeItemContent UpgradeItemContent { get; private set; }
     public CharacterEquipmentManager characterEquipmentManager { get; private set; }

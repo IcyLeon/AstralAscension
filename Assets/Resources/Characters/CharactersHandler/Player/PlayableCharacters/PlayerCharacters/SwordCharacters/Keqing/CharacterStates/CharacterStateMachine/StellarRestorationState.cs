@@ -40,9 +40,9 @@ public abstract class StellarRestorationState : PlayerElementalSkillState
         elementalfusionElapsedTime = elementalfusionTime;
     }
 
-    public StellarRestorationState(SkillStateMachine Skill) : base(Skill)
+    public StellarRestorationState(StellarRestoration Skill) : base(Skill)
     {
-        stellarRestoration = skill as StellarRestoration;
+        stellarRestoration = Skill;
         Range = stellarRestoration.stellarRestorationReusableData.ElementalSkillRange;
     }
 }
